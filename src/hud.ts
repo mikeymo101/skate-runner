@@ -149,6 +149,7 @@ export function drawTitle(ctx: CanvasRenderingContext2D, best: number): void {
   drawTextCentered(ctx, 'SKATE RUNNER', 43, '#1a1226', 4)
   drawTextCentered(ctx, 'SKATE RUNNER', 40, '#ff4fa3', 4)
   drawTextCentered(ctx, 'TAP OR SPACE TO JUMP', 78, '#7de8e0', 1)
-  drawTextCentered(ctx, 'TAP AGAIN IN AIR FOR TRICKS', 88, '#7de8e0', 1)
-  if (best > 0) drawTextCentered(ctx, `BEST ${best}`, 102, '#ffd84f', 1)
+  drawTextCentered(ctx, 'TAP AGAIN FOR DOUBLE JUMP', 88, '#7de8e0', 1)
+  drawTextCentered(ctx, 'THIRD TAP THROWS A TRICK', 98, '#7de8e0', 1)
+  if (best > 0) drawTextCentered(ctx, `BEST ${best}`, 112, '#ffd84f', 1)
 }

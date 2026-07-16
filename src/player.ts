@@ -13,9 +13,14 @@ const JUMP_VELOCITY = -335
 // Releasing the button mid-rise clamps upward speed to this, so a quick tap
 // gives a short hop and holding gives the full jump.
 const JUMP_CUT_VELOCITY = -120
+// The mid-air second jump. Slightly weaker than the first.
+const DOUBLE_JUMP_VELOCITY = -300
 
 // How long a trick takes to complete. Land before it finishes and you bail.
-const TRICK_DURATION = 0.4
+// Tuned against the double jump: -300 of upward impulse buys at least 0.46s
+// of air, so a trick thrown while rising always has time to finish. Tricks
+// thrown on the way down are still a gamble - that's the game.
+const TRICK_DURATION = 0.35
 // Tricks can only START with this much air under the wheels, so a panic tap
 // right before landing doesn't become an accidental bail.
 const TRICK_MIN_HEIGHT = 16
@@ -33,6 +38,7 @@ export interface Player {
   animTime: number // drives the ride-pump animation
   tricking: boolean
   trickTime: number
+  airJumps: number // double jumps left before touching down again
 }
 
 export function createPlayer(): Player {
@@ -46,16 +52,22 @@ export function createPlayer(): Player {
     animTime: 0,
     tricking: false,
     trickTime: 0,
+    airJumps: 1,
   }
 }
 
 export function updatePlayer(p: Player, input: Input, dt: number): PlayerEvent {
   let event: PlayerEvent = null
 
+  // One button, three meanings: jump from the ground, double jump in the
+  // air, and once the double jump is spent, throw a trick.
   if (input.jumpPressed) {
     if (p.onGround) {
       p.vy = JUMP_VELOCITY
       p.onGround = false
+    } else if (p.airJumps > 0) {
+      p.vy = DOUBLE_JUMP_VELOCITY
+      p.airJumps--
     } else if (!p.tricking && p.y < GROUND_Y - TRICK_MIN_HEIGHT) {
       p.tricking = true
       p.trickTime = 0
@@ -82,6 +94,7 @@ export function updatePlayer(p: Player, input: Input, dt: number): PlayerEvent {
     p.y = GROUND_Y
     p.vy = 0
     p.onGround = true
+    p.airJumps = 1
   }
 
   p.animTime += dt
