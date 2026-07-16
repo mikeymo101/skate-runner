@@ -2,7 +2,8 @@
 // Everything else (player physics, world scrolling) gets called from here.
 
 import { createPlayer, updatePlayer, drawPlayer } from './player'
-import { createWorld, updateWorld, drawWorld } from './world'
+import { collides, createWorld, updateWorld, drawWorld } from './world'
+import { drawGameOver, drawScore } from './hud'
 
 // The game renders to a tiny 320x180 "virtual screen" (Sega Genesis territory),
 // then the browser scales it up. All game math happens in these coordinates.
@@ -58,18 +59,43 @@ window.addEventListener('pointerup', releaseJump)
 
 // --- Game state ----------------------------------------------------------
 
-const player = createPlayer()
-const world = createWorld()
+type GameState = 'playing' | 'dead'
+
+let state: GameState = 'playing'
+let player = createPlayer()
+let world = createWorld()
+let deadTimer = 0 // brief lockout so a crash-frame tap doesn't insta-restart
+
+function score(): number {
+  return Math.floor(world.scrollX / 10)
+}
+
+function restart(): void {
+  player = createPlayer()
+  world = createWorld()
+  state = 'playing'
+}
 
 function update(dt: number): void {
-  updateWorld(world, dt)
-  updatePlayer(player, input, dt)
+  if (state === 'playing') {
+    updateWorld(world, dt)
+    updatePlayer(player, input, dt)
+    if (collides(world, player)) {
+      state = 'dead'
+      deadTimer = 0
+    }
+  } else {
+    deadTimer += dt
+    if (input.jumpPressed && deadTimer > 0.4) restart()
+  }
   input.jumpPressed = false // consumed this tick
 }
 
 function render(): void {
   drawWorld(ctx, world)
   drawPlayer(ctx, player)
+  drawScore(ctx, score())
+  if (state === 'dead') drawGameOver(ctx, score())
 }
 
 // --- Fixed-timestep loop -------------------------------------------------
