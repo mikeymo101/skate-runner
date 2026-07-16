@@ -10,6 +10,9 @@ export const GROUND_Y = 150
 // Tuning knobs. Units are virtual pixels and seconds.
 const GRAVITY = 1350
 const JUMP_VELOCITY = -335
+// Releasing the button mid-rise clamps upward speed to this, so a quick tap
+// gives a short hop and holding gives the full jump.
+const JUMP_CUT_VELOCITY = -120
 
 export interface Player {
   x: number // left edge of the hitbox (fixed)
@@ -29,6 +32,10 @@ export function updatePlayer(p: Player, input: Input, dt: number): void {
   if (input.jumpPressed && p.onGround) {
     p.vy = JUMP_VELOCITY
     p.onGround = false
+  }
+
+  if (!input.jumpHeld && p.vy < JUMP_CUT_VELOCITY) {
+    p.vy = JUMP_CUT_VELOCITY
   }
 
   p.vy += GRAVITY * dt

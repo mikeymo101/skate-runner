@@ -89,14 +89,36 @@ export function drawTextCentered(
   drawText(ctx, text, Math.floor((VIEW_W - textWidth(text, scale)) / 2), y, color, scale)
 }
 
-export function drawScore(ctx: CanvasRenderingContext2D, score: number): void {
+export function drawScore(ctx: CanvasRenderingContext2D, score: number, best: number): void {
   drawText(ctx, `SCORE ${String(score).padStart(5, '0')}`, 6, 6, '#fff3d8')
+  if (best > 0) {
+    const label = `BEST ${String(best).padStart(5, '0')}`
+    drawText(ctx, label, VIEW_W - textWidth(label) - 6, 6, '#ffd84f')
+  }
 }
 
-export function drawGameOver(ctx: CanvasRenderingContext2D, score: number): void {
+export function drawGameOver(
+  ctx: CanvasRenderingContext2D,
+  score: number,
+  best: number,
+  newBest: boolean,
+): void {
   ctx.fillStyle = 'rgba(20, 10, 35, 0.6)'
   ctx.fillRect(0, 0, VIEW_W, VIEW_H)
-  drawTextCentered(ctx, 'GAME OVER', 62, '#ff4fa3', 3)
-  drawTextCentered(ctx, `SCORE ${score}`, 92, '#fff3d8', 2)
-  drawTextCentered(ctx, 'PRESS JUMP TO RESTART', 116, '#7de8e0', 1)
+  drawTextCentered(ctx, 'GAME OVER', 54, '#ff4fa3', 3)
+  drawTextCentered(ctx, `SCORE ${score}`, 84, '#fff3d8', 2)
+  if (newBest) {
+    drawTextCentered(ctx, 'NEW BEST!', 102, '#ffd84f', 2)
+  } else {
+    drawTextCentered(ctx, `BEST ${best}`, 102, '#ffd84f', 1)
+  }
+  drawTextCentered(ctx, 'PRESS JUMP TO RESTART', 126, '#7de8e0', 1)
+}
+
+export function drawTitle(ctx: CanvasRenderingContext2D, best: number): void {
+  // Drop shadow first, then the title over it.
+  drawTextCentered(ctx, 'SKATE RUNNER', 43, '#1a1226', 4)
+  drawTextCentered(ctx, 'SKATE RUNNER', 40, '#ff4fa3', 4)
+  drawTextCentered(ctx, 'TAP OR SPACE TO JUMP', 78, '#7de8e0', 1)
+  if (best > 0) drawTextCentered(ctx, `BEST ${best}`, 94, '#ffd84f', 1)
 }

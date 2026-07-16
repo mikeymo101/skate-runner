@@ -41,7 +41,12 @@ export function createWorld(): World {
   }
 }
 
+// The ride gets faster forever (capped), which is the whole difficulty curve.
+const SPEED_RAMP = 3.5 // px/s gained per second
+const MAX_SPEED = 300
+
 export function updateWorld(w: World, dt: number): void {
+  w.speed = Math.min(w.speed + SPEED_RAMP * dt, MAX_SPEED)
   w.scrollX += w.speed * dt
 
   // Spawn ahead of the right screen edge until we're stocked up.

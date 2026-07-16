@@ -3,7 +3,7 @@
 
 import { createPlayer, updatePlayer, drawPlayer } from './player'
 import { collides, createWorld, updateWorld, drawWorld } from './world'
-import { drawGameOver, drawScore } from './hud'
+import { drawGameOver, drawScore, drawTitle } from './hud'
 
 // The game renders to a tiny 320x180 "virtual screen" (Sega Genesis territory),
 // then the browser scales it up. All game math happens in these coordinates.
@@ -59,12 +59,16 @@ window.addEventListener('pointerup', releaseJump)
 
 // --- Game state ----------------------------------------------------------
 
-type GameState = 'playing' | 'dead'
+type GameState = 'title' | 'playing' | 'dead'
 
-let state: GameState = 'playing'
+const BEST_KEY = 'skate-runner-best'
+
+let state: GameState = 'title'
 let player = createPlayer()
 let world = createWorld()
 let deadTimer = 0 // brief lockout so a crash-frame tap doesn't insta-restart
+let best = Number(localStorage.getItem(BEST_KEY)) || 0
+let newBest = false
 
 function score(): number {
   return Math.floor(world.scrollX / 10)
@@ -73,16 +77,29 @@ function score(): number {
 function restart(): void {
   player = createPlayer()
   world = createWorld()
+  newBest = false
   state = 'playing'
 }
 
 function update(dt: number): void {
-  if (state === 'playing') {
+  if (state === 'title') {
+    // The city scrolls behind the title; pushing the spawn point along
+    // keeps the street empty until the run actually starts.
+    updateWorld(world, dt)
+    world.nextSpawnX = world.scrollX + VIEW_W * 2
+    player.animTime += dt
+    if (input.jumpPressed) restart()
+  } else if (state === 'playing') {
     updateWorld(world, dt)
     updatePlayer(player, input, dt)
     if (collides(world, player)) {
       state = 'dead'
       deadTimer = 0
+      if (score() > best) {
+        best = score()
+        newBest = true
+        localStorage.setItem(BEST_KEY, String(best))
+      }
     }
   } else {
     deadTimer += dt
@@ -94,8 +111,12 @@ function update(dt: number): void {
 function render(): void {
   drawWorld(ctx, world)
   drawPlayer(ctx, player)
-  drawScore(ctx, score())
-  if (state === 'dead') drawGameOver(ctx, score())
+  if (state === 'title') {
+    drawTitle(ctx, best)
+  } else {
+    drawScore(ctx, score(), best)
+    if (state === 'dead') drawGameOver(ctx, score(), best, newBest)
+  }
 }
 
 // --- Fixed-timestep loop -------------------------------------------------
