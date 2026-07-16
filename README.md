@@ -6,9 +6,13 @@ Built with **Vite + TypeScript + a raw HTML canvas**. No game engine, no framewo
 
 ## Play it
 
-**Tap, click, Space, or Up Arrow** to jump. Quick tap = short hop, hold = full jump.
+One button, three moves:
 
-**Tap again while airborne to throw a trick** (+50 if it completes). Land before the spin finishes and you **bail**. Risk it for the biscuit. Works on phones too.
+1. **Tap, click, Space, or Up Arrow** to jump. Quick tap = short hop, hold = full jump.
+2. **Tap again in the air** for a double jump.
+3. **Third tap throws a trick** (+50 if the spin completes). Land mid-spin and you **bail**. Tricks thrown while rising always have time; tricks thrown falling are a gamble.
+
+Obstacles come in clusters that must be cleared in one leap, and past a certain speed **pigeons** fly in at head height. Stay grounded and they pass right over you. Panic-jump and they don't.
 
 ## Run it locally
 
@@ -48,6 +52,7 @@ The game renders at 320x180 (Genesis territory) and integer-scales up with `imag
 
 - **v1** (2026-07-16): core loop shipped. Jump, dodge, score, restart.
 - **v2.1** (2026-07-16): trick system with bail risk, steeper difficulty curve, paired obstacles, proper mobile scaling.
+- **v2.2** (2026-07-16): double jump (makes tricks actually landable), dino-style obstacle clusters, pigeons.
 
 ## Parking lot
 

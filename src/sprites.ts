@@ -208,6 +208,44 @@ export const HYDRANT = makeSprite(
   { R: '#e8433f', D: '#9c2321' },
 )
 
+// The pigeon flies at head height - pass under it by staying on the ground,
+// or clear it with a well-timed full jump. Two flap frames.
+const PIGEON_PALETTE: Record<string, string> = {
+  G: '#c9c3d4',
+  W: '#f2f2f2',
+  O: '#ff9d3b',
+  D: '#1a1226',
+}
+
+export const PIGEON: Sprite[] = [
+  makeSprite(
+    [
+      '....GGG.....',
+      '....GGGG....',
+      '.....GGG....',
+      '.GGGGGGGGG..',
+      'ODGGGGGGGGGG',
+      '.GGWWWWGG...',
+      '............',
+      '............',
+    ],
+    PIGEON_PALETTE,
+  ),
+  makeSprite(
+    [
+      '............',
+      '............',
+      '.GGGGGGGGG..',
+      'ODGGGGGGGGGG',
+      '.GGWWWWGG...',
+      '....GGGG....',
+      '....GGG.....',
+      '.....GG.....',
+    ],
+    PIGEON_PALETTE,
+  ),
+]
+
 export const TRASHCAN = makeSprite(
   [
     '.....DDD.....',
