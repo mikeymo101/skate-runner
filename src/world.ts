@@ -34,7 +34,7 @@ const KINDS: ObstacleKind[] = ['cone', 'hydrant', 'trashcan']
 export function createWorld(): World {
   return {
     scrollX: 0,
-    speed: 130,
+    speed: 140,
     obstacles: [],
     // First obstacle arrives after a grace period so the player can settle in.
     nextSpawnX: VIEW_W * 1.8,
@@ -42,8 +42,8 @@ export function createWorld(): World {
 }
 
 // The ride gets faster forever (capped), which is the whole difficulty curve.
-const SPEED_RAMP = 3.5 // px/s gained per second
-const MAX_SPEED = 300
+const SPEED_RAMP = 6.5 // px/s gained per second
+const MAX_SPEED = 340
 
 export function updateWorld(w: World, dt: number): void {
   w.speed = Math.min(w.speed + SPEED_RAMP * dt, MAX_SPEED)
@@ -52,11 +52,25 @@ export function updateWorld(w: World, dt: number): void {
   // Spawn ahead of the right screen edge until we're stocked up.
   while (w.nextSpawnX < w.scrollX + VIEW_W + 60) {
     const kind = KINDS[Math.floor(Math.random() * KINDS.length)]
-    w.obstacles.push({ x: w.nextSpawnX, kind, ...SIZES[kind] })
+    const first: Obstacle = { x: w.nextSpawnX, kind, ...SIZES[kind] }
+    w.obstacles.push(first)
 
-    // Minimum gap scales with speed so every layout stays jumpable.
-    const minGap = w.speed * 0.85
-    w.nextSpawnX += minGap + Math.random() * minGap * 1.4
+    // Past speed 200 the street starts throwing pairs - two obstacles close
+    // enough that they must be cleared in one jump.
+    if (w.speed > 200 && Math.random() < 0.25) {
+      const kind2 = KINDS[Math.floor(Math.random() * KINDS.length)]
+      w.obstacles.push({
+        x: first.x + first.w + 5 + Math.floor(Math.random() * 6),
+        kind: kind2,
+        ...SIZES[kind2],
+      })
+    }
+
+    // Minimum gap scales with speed so every layout stays jumpable, but the
+    // scale factor tightens as the run goes on - less breathing room.
+    const gapFactor = Math.max(0.62, 0.85 - (w.speed - 140) * 0.001)
+    const minGap = w.speed * gapFactor
+    w.nextSpawnX += minGap + Math.random() * minGap * 1.3
   }
 
   // Drop obstacles that scrolled off the left edge.
