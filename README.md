@@ -6,7 +6,9 @@ Built with **Vite + TypeScript + a raw HTML canvas**. No game engine, no framewo
 
 ## Play it
 
-**Tap, click, Space, or Up Arrow** to jump. Quick tap = short hop, hold = full jump. That's the whole control scheme.
+**Tap, click, Space, or Up Arrow** to jump. Quick tap = short hop, hold = full jump.
+
+**Tap again while airborne to throw a trick** (+50 if it completes). Land before the spin finishes and you **bail**. Risk it for the biscuit. Works on phones too.
 
 ## Run it locally
 
@@ -42,6 +44,11 @@ First game project, built to learn how games actually work under the hood. Each 
 
 The game renders at 320x180 (Genesis territory) and integer-scales up with `image-rendering: pixelated`, which is where the chunky look comes from.
 
-## v2 parking lot
+## Version history
 
-Not in v1 on purpose: tricks and grinds, sound (chiptune via Web Audio), crouch/duck obstacles, power-ups, character select, leaderboards.
+- **v1** (2026-07-16): core loop shipped. Jump, dodge, score, restart.
+- **v2.1** (2026-07-16): trick system with bail risk, steeper difficulty curve, paired obstacles, proper mobile scaling.
+
+## Parking lot
+
+Not built yet on purpose: grinds/rails, sound (chiptune via Web Audio), crouch/duck obstacles, power-ups, character select, leaderboards.

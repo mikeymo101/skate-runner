@@ -14,13 +14,12 @@ const canvas = document.getElementById('game') as HTMLCanvasElement
 const ctx = canvas.getContext('2d')!
 ctx.imageSmoothingEnabled = false
 
-// Scale the canvas up by whole numbers only - fractional scaling makes
-// pixel art shimmer.
+// Desktop: scale up by whole numbers only (fractional scaling makes pixel
+// art shimmer). Phones: a whole-number scale would leave the game tiny, so
+// there we fill the screen and accept slight shimmer as the price.
 function fitCanvas(): void {
-  const scale = Math.max(
-    1,
-    Math.floor(Math.min(window.innerWidth / VIEW_W, window.innerHeight / VIEW_H)),
-  )
+  const raw = Math.min(window.innerWidth / VIEW_W, window.innerHeight / VIEW_H)
+  const scale = raw >= 2 ? Math.floor(raw) : raw
   canvas.style.width = `${VIEW_W * scale}px`
   canvas.style.height = `${VIEW_H * scale}px`
 }
