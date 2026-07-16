@@ -1,9 +1,11 @@
-// world.ts — the scrolling street: scroll position, speed, obstacle
+// world.ts - the scrolling street: scroll position, speed, obstacle
 // spawning, and collision. Obstacles live in WORLD coordinates (total
 // distance skated); subtract scrollX to get their on-screen position.
 
 import { VIEW_W, VIEW_H } from './main'
 import { GROUND_Y, type Player } from './player'
+import { drawBackground } from './background'
+import { CONE, HYDRANT, TRASHCAN, type Sprite } from './sprites'
 
 export type ObstacleKind = 'cone' | 'hydrant' | 'trashcan'
 
@@ -59,7 +61,7 @@ export function updateWorld(w: World, dt: number): void {
 }
 
 export function collides(w: World, p: Player): boolean {
-  // Shrink hitboxes by a pixel or two — near-misses that LOOK clean should
+  // Shrink hitboxes by a pixel or two - near-misses that LOOK clean should
   // play clean. Generous collision feels fair; exact collision feels cheap.
   const px = p.x + 2
   const pw = p.w - 4
@@ -76,10 +78,14 @@ export function collides(w: World, p: Player): boolean {
   return false
 }
 
+const SPRITES: Record<ObstacleKind, Sprite> = {
+  cone: CONE,
+  hydrant: HYDRANT,
+  trashcan: TRASHCAN,
+}
+
 export function drawWorld(ctx: CanvasRenderingContext2D, w: World): void {
-  // Placeholder sky — the sunset gradient lands in chunk 3.
-  ctx.fillStyle = '#2b1e4f'
-  ctx.fillRect(0, 0, VIEW_W, VIEW_H)
+  drawBackground(ctx, w.scrollX)
 
   // Street
   ctx.fillStyle = '#3a3a45'
@@ -89,7 +95,7 @@ export function drawWorld(ctx: CanvasRenderingContext2D, w: World): void {
   ctx.fillStyle = '#6a6a78'
   ctx.fillRect(0, GROUND_Y, VIEW_W, 2)
 
-  // Lane dashes scroll left as the world moves — this is what sells motion.
+  // Lane dashes scroll left as the world moves - this is what sells motion.
   const DASH_SPACING = 48
   const offset = -(w.scrollX % DASH_SPACING)
   ctx.fillStyle = '#c9c93e'
@@ -97,11 +103,9 @@ export function drawWorld(ctx: CanvasRenderingContext2D, w: World): void {
     ctx.fillRect(x, GROUND_Y + 18, 20, 3)
   }
 
-  // Obstacles (placeholder boxes until the chunk 3 art pass)
   for (const ob of w.obstacles) {
     const sx = Math.round(ob.x - w.scrollX)
     if (sx > VIEW_W || sx + ob.w < 0) continue
-    ctx.fillStyle = ob.kind === 'cone' ? '#ff7b39' : ob.kind === 'hydrant' ? '#e8433f' : '#5f8a5f'
-    ctx.fillRect(sx, GROUND_Y - ob.h, ob.w, ob.h)
+    ctx.drawImage(SPRITES[ob.kind].canvas, sx, GROUND_Y - ob.h)
   }
 }

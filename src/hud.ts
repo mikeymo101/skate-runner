@@ -1,4 +1,4 @@
-// hud.ts — score display and screens, drawn with a tiny bitmap font.
+// hud.ts - score display and screens, drawn with a tiny bitmap font.
 // Browser fillText antialiases (blurry at 6x scale), so we draw every glyph
 // ourselves from 3x5 pixel maps. That keeps text as crisp as the sprites.
 

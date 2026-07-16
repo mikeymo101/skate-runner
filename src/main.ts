@@ -1,4 +1,4 @@
-// main.ts — owns the canvas, the input, and the game loop.
+// main.ts - owns the canvas, the input, and the game loop.
 // Everything else (player physics, world scrolling) gets called from here.
 
 import { createPlayer, updatePlayer, drawPlayer } from './player'
@@ -14,7 +14,7 @@ const canvas = document.getElementById('game') as HTMLCanvasElement
 const ctx = canvas.getContext('2d')!
 ctx.imageSmoothingEnabled = false
 
-// Scale the canvas up by whole numbers only — fractional scaling makes
+// Scale the canvas up by whole numbers only - fractional scaling makes
 // pixel art shimmer.
 function fitCanvas(): void {
   const scale = Math.max(
