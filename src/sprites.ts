@@ -129,6 +129,47 @@ export const SKATER_AIR = makeSprite(
 
 export const SKATER_RIDE: Sprite[] = [SKATER_STAND, SKATER_CROUCH]
 
+// Airborne body WITHOUT the board - used during tricks, when the board is
+// drawn separately so it can spin.
+export const SKATER_AIR_NOBOARD = makeSprite(
+  [
+    '......HHH.......',
+    '.....HHHHH......',
+    '.....HSSSH......',
+    '.....HSSSS......',
+    '......SSS.......',
+    '..S...TTT...S...',
+    '..TT.TTTTT.TT...',
+    '...TTTTTTTTT....',
+    '....TTTTTTT.....',
+    '.....TTTTT......',
+    '.....PPPPP......',
+    '....PPPPPPP.....',
+    '....PPP.PPP.....',
+    '....KK...KK.....',
+    '...KKK...KKK....',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+  ],
+  SKATER_PALETTE,
+)
+
+// The board on its own, for the trick spin.
+export const BOARD = makeSprite(
+  [
+    'BBBBBBBBBBBBBB',
+    'BBBBBBBBBBBBBB',
+    '..WW......WW..',
+    '..WW......WW..',
+  ],
+  SKATER_PALETTE,
+)
+
 // --- Obstacles ---------------------------------------------------------------
 
 export const CONE = makeSprite(

@@ -3,7 +3,7 @@
 
 import { createPlayer, updatePlayer, drawPlayer } from './player'
 import { collides, createWorld, updateWorld, drawWorld } from './world'
-import { drawGameOver, drawScore, drawTitle } from './hud'
+import { drawGameOver, drawPopups, drawScore, drawTitle, updatePopups, type Popup } from './hud'
 
 // The game renders to a tiny 320x180 "virtual screen" (Sega Genesis territory),
 // then the browser scales it up. All game math happens in these coordinates.
@@ -69,15 +69,24 @@ let world = createWorld()
 let deadTimer = 0 // brief lockout so a crash-frame tap doesn't insta-restart
 let best = Number(localStorage.getItem(BEST_KEY)) || 0
 let newBest = false
+let bailed = false
+let trickPoints = 0
+const popups: Popup[] = []
+
+const TRICK_VALUE = 50
+const TRICK_NAMES = ['KICKFLIP', 'HEELFLIP', 'POP SHUVIT', '360 FLIP']
 
 function score(): number {
-  return Math.floor(world.scrollX / 10)
+  return Math.floor(world.scrollX / 10) + trickPoints
 }
 
 function restart(): void {
   player = createPlayer()
   world = createWorld()
   newBest = false
+  bailed = false
+  trickPoints = 0
+  popups.length = 0
   state = 'playing'
 }
 
@@ -91,10 +100,23 @@ function update(dt: number): void {
     if (input.jumpPressed) restart()
   } else if (state === 'playing') {
     updateWorld(world, dt)
-    updatePlayer(player, input, dt)
-    if (collides(world, player)) {
+    const event = updatePlayer(player, input, dt)
+    updatePopups(popups, dt)
+
+    if (event === 'trick') {
+      trickPoints += TRICK_VALUE
+      popups.push({
+        text: `${TRICK_NAMES[Math.floor(Math.random() * TRICK_NAMES.length)]} +${TRICK_VALUE}`,
+        x: player.x - 8,
+        y: player.y - player.h - 10,
+        t: 0,
+      })
+    }
+
+    if (event === 'bail' || collides(world, player)) {
       state = 'dead'
       deadTimer = 0
+      bailed = event === 'bail'
       if (score() > best) {
         best = score()
         newBest = true
@@ -114,8 +136,9 @@ function render(): void {
   if (state === 'title') {
     drawTitle(ctx, best)
   } else {
+    drawPopups(ctx, popups)
     drawScore(ctx, score(), best)
-    if (state === 'dead') drawGameOver(ctx, score(), best, newBest)
+    if (state === 'dead') drawGameOver(ctx, score(), best, newBest, bailed)
   }
 }
 

@@ -97,15 +97,44 @@ export function drawScore(ctx: CanvasRenderingContext2D, score: number, best: nu
   }
 }
 
+// Floating "+50 KICKFLIP" style notices that drift up and fade out.
+export interface Popup {
+  text: string
+  x: number
+  y: number
+  t: number
+}
+
+const POPUP_LIFE = 0.9
+
+export function updatePopups(popups: Popup[], dt: number): void {
+  for (const p of popups) {
+    p.t += dt
+    p.y -= 18 * dt
+  }
+  // Oldest popups are always at the front, so trim from there.
+  while (popups.length > 0 && popups[0].t > POPUP_LIFE) popups.shift()
+}
+
+export function drawPopups(ctx: CanvasRenderingContext2D, popups: Popup[]): void {
+  for (const p of popups) {
+    // Blink instead of alpha-fade in the last third - keeps it 16-bit.
+    if (p.t > POPUP_LIFE * 0.66 && (Math.floor(p.t * 12) & 1) === 0) continue
+    const x = Math.min(Math.round(p.x), VIEW_W - textWidth(p.text) - 4)
+    drawText(ctx, p.text, x, Math.round(p.y), '#ffd84f')
+  }
+}
+
 export function drawGameOver(
   ctx: CanvasRenderingContext2D,
   score: number,
   best: number,
   newBest: boolean,
+  bailed: boolean,
 ): void {
   ctx.fillStyle = 'rgba(20, 10, 35, 0.6)'
   ctx.fillRect(0, 0, VIEW_W, VIEW_H)
-  drawTextCentered(ctx, 'GAME OVER', 54, '#ff4fa3', 3)
+  drawTextCentered(ctx, bailed ? 'BAILED!' : 'GAME OVER', 54, '#ff4fa3', 3)
   drawTextCentered(ctx, `SCORE ${score}`, 84, '#fff3d8', 2)
   if (newBest) {
     drawTextCentered(ctx, 'NEW BEST!', 102, '#ffd84f', 2)
@@ -120,5 +149,6 @@ export function drawTitle(ctx: CanvasRenderingContext2D, best: number): void {
   drawTextCentered(ctx, 'SKATE RUNNER', 43, '#1a1226', 4)
   drawTextCentered(ctx, 'SKATE RUNNER', 40, '#ff4fa3', 4)
   drawTextCentered(ctx, 'TAP OR SPACE TO JUMP', 78, '#7de8e0', 1)
-  if (best > 0) drawTextCentered(ctx, `BEST ${best}`, 94, '#ffd84f', 1)
+  drawTextCentered(ctx, 'TAP AGAIN IN AIR FOR TRICKS', 88, '#7de8e0', 1)
+  if (best > 0) drawTextCentered(ctx, `BEST ${best}`, 102, '#ffd84f', 1)
 }
